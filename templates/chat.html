@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Career chat | SkillBridge{% endblock %}
+{% block content %}
+
+<section class="page-banner">
+  <div class="container">
+    <h1>Career guidance chat</h1>
+    <p>Ask about internships, skills to learn, resumes and interviews.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-4">
+
+      <div class="col-lg-8">
+        <div class="chat-box">
+          <div class="chat-log" id="chatLog" aria-live="polite">
+            {% if messages %}
+              {% for m in messages %}
+              <div class="msg {{ 'msg-user' if m.role == 'user' else 'msg-bot' }}">{{ m.content }}</div>
+              {% endfor %}
+            {% else %}
+              <div class="msg msg-bot">Hi! I am the SkillBridge career assistant. Ask me about internships, skills to learn, resumes or interviews.</div>
+            {% endif %}
+          </div>
+          <form id="chatForm" class="chat-form" autocomplete="off">
+            <input id="chatInput" class="form-control" maxlength="{{ max_chars }}" placeholder="Type your question..." required>
+            <button id="chatSend" class="btn btn-saffron">Send</button>
+          </form>
+        </div>
+      </div>
+
+      <aside class="col-lg-4">
+        <div class="panel">
+          <h2>Try asking</h2>
+          <button type="button" class="chip-btn">How do I prepare for an internship interview?</button>
+          <button type="button" class="chip-btn">What should I put on my resume as a fresher?</button>
+          <button type="button" class="chip-btn">Which skills should I learn first for data analysis?</button>
+          <button type="button" class="chip-btn">How can I find my first internship?</button>
+        </div>
+
+        <div class="panel">
+          <h2>Good to know</h2>
+          <ul class="note ps-3">
+            <li>Answers are written by AI and can be wrong. Check important details.</li>
+            <li>The assistant sees your skill names and this conversation, not your name or email.</li>
+            <li>Do not type phone numbers, addresses or passwords.</li>
+            <li>Your chat is saved so you can continue later.</li>
+          </ul>
+          <form method="post" action="/chat/clear">
+            <button class="btn btn-outline-secondary btn-sm">Clear chat</button>
+          </form>
+        </div>
+      </aside>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  var log = document.getElementById('chatLog');
+  var form = document.getElementById('chatForm');
+  var input = document.getElementById('chatInput');
+  var send = document.getElementById('chatSend');
+
+  function add(text, cls) {
+    var div = document.createElement('div');
+    div.className = 'msg ' + cls;
+    div.textContent = text;
+    log.appendChild(div);
+    log.scrollTop = log.scrollHeight;
+    return div;
+  }
+  log.scrollTop = log.scrollHeight;
+
+  function ask(text) {
+    add(text, 'msg-user');
+    var wait = add('Thinking...', 'msg-bot msg-wait');
+    send.disabled = true;
+    fetch('/chat/send', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({message: text})
+    })
+      .then(function (r) {
+        return r.json().then(function (d) { return {ok: r.ok, data: d}; });
+      })
+      .then(function (res) {
+        wait.classList.remove('msg-wait');
+        if (res.ok && res.data.reply) {
+          wait.textContent = res.data.reply;
+        } else {
+          wait.textContent = res.data.error || 'Something went wrong. Please try again.';
+          wait.classList.add('msg-error');
+        }
+      })
+      .catch(function () {
+        wait.classList.remove('msg-wait');
+        wait.textContent = 'Could not reach the server. Please try again.';
+        wait.classList.add('msg-error');
+      })
+      .finally(function () {
+        send.disabled = false;
+        log.scrollTop = log.scrollHeight;
+        input.focus();
+      });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var text = input.value.trim();
+    if (!text) { return; }
+    input.value = '';
+    ask(text);
+  });
+
+  document.querySelectorAll('.chip-btn').forEach(function (button) {
+    button.addEventListener('click', function () { ask(button.textContent.trim()); });
+  });
+})();
+</script>
+{% endblock %}

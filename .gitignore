@@ -1,0 +1,15 @@
+.env
+venv/
+__pycache__/
+*.pyc
+refresh_log.txt
+last_refresh.txt
+tempCodeRunnerFile.py
+sample_resume.txt
+*database*.sql
+.vscode/
+ABSTRACT/
+PPT/
+Publication/
+Report/
+research paper/

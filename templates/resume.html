@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Upload resume | SkillBridge{% endblock %}
+{% block content %}
+
+<section class="page-banner">
+  <div class="container">
+    <h1>Fill your skills from your resume</h1>
+    <p>Upload your resume and we will find your skills for you to review.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    {% if stage == 'upload' %}
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <form method="post" enctype="multipart/form-data" class="panel">
+          <h2>Upload your resume</h2>
+          <div class="upload-box">
+            <i class="bi bi-file-earmark-arrow-up"></i>
+            <p class="mb-2">PDF, Word (.docx) or text file, up to 5 MB</p>
+            <input type="file" name="resume" class="form-control" accept=".pdf,.docx,.txt" required>
+          </div>
+          <button class="btn btn-saffron mt-3">Find my skills</button>
+        </form>
+      </div>
+      <div class="col-lg-5">
+        <div class="panel">
+          <h2>How it works</h2>
+          <ol class="how-list">
+            <li>You upload your resume.</li>
+            <li>We read the text and match it against our skills list.</li>
+            <li>You review the skills we found and untick any that are wrong.</li>
+            <li>Confirmed skills are added to your profile.</li>
+          </ol>
+          <p class="note"><i class="bi bi-shield-lock"></i> Your file is read and then discarded. We do not store it. Only the skills you confirm are saved.</p>
+        </div>
+      </div>
+    </div>
+
+    {% else %}
+    <form method="post" action="/resume/confirm" class="panel">
+      <h2>Skills found in {{ filename }}</h2>
+
+      {% if new %}
+      <p class="note">Untick anything that is not right, then add the rest to your profile.</p>
+      <div class="pill-grid">
+        {% for s in new %}
+        <input type="checkbox" class="btn-check" id="rs{{ loop.index }}" name="skills" value="{{ s }}" checked>
+        <label class="skill-pill" for="rs{{ loop.index }}">{{ s }}</label>
+        {% endfor %}
+      </div>
+      <button class="btn btn-saffron mt-2">Add selected skills to my profile</button>
+      {% elif already %}
+      <p class="note">Every skill we found is already on your profile.</p>
+      {% else %}
+      <p>We could not find any skills from our list in this file. Make sure your resume names skills such as Python, SQL or Excel, or add skills by hand on your profile.</p>
+      {% endif %}
+
+      {% if already %}
+      <h3 class="mini-title">Already on your profile</h3>
+      <div class="skill-tags">
+        {% for s in already %}<span>{{ s }}</span>{% endfor %}
+      </div>
+      {% endif %}
+
+      <div class="mt-3">
+        <a class="btn btn-outline-primary" href="/resume">Upload a different file</a>
+        <a class="btn btn-link" href="/profile">Back to profile</a>
+      </div>
+    </form>
+    {% endif %}
+
+  </div>
+</section>
+
+{% endblock %}

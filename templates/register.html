@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Register | SkillBridge{% endblock %}
+{% block content %}
+
+<section class="section">
+  <div class="container">
+    <div class="auth-card">
+      <h1>Create your student account</h1>
+      <p class="note">Save your skills and get internship matches that stay with you.</p>
+
+      <form method="post">
+        <label for="name">Full name</label>
+        <input id="name" name="name" class="form-control" value="{{ form.get('name', '') }}" required>
+
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" class="form-control" value="{{ form.get('email', '') }}" required>
+
+        <label for="password">Password (at least 6 characters)</label>
+        <input id="password" name="password" type="password" class="form-control" required>
+
+        <label for="college">College</label>
+        <input id="college" name="college" class="form-control" value="{{ form.get('college', '') }}">
+
+        <div class="row g-2">
+          <div class="col-md-7">
+            <label for="branch">Branch / course</label>
+            <input id="branch" name="branch" class="form-control" value="{{ form.get('branch', '') }}" placeholder="e.g. Computer Engineering">
+          </div>
+          <div class="col-md-5">
+            <label for="year">Year of study</label>
+            <select id="year" name="year" class="form-select">
+              <option value="">Select</option>
+              {% for y, label in [(1,'1st year'),(2,'2nd year'),(3,'3rd year'),(4,'4th year'),(5,'5th year or above')] %}
+              <option value="{{ y }}" {{ 'selected' if form.get('year') == y|string }}>{{ label }}</option>
+              {% endfor %}
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn-saffron w-100 mt-4">Register</button>
+      </form>
+
+      <p class="mt-3 mb-0">Already registered? <a href="/login">Log in</a></p>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

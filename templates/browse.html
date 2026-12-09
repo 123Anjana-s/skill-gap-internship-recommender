@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% block title %}Browse internships | SkillBridge{% endblock %}
+{% block content %}
+
+<section class="page-banner">
+  <div class="container">
+    <h1>Browse internships</h1>
+    <p>{{ total }} internship{{ '' if total == 1 else 's' }} found</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-4">
+
+      <aside class="col-lg-3">
+        <form class="filter-panel" method="get" action="/internships">
+          <h2>Filter results</h2>
+
+          <label for="q">Keyword</label>
+          <input id="q" name="q" class="form-control" value="{{ q }}" placeholder="Role, skill or company">
+
+          <label for="location">Location</label>
+          <input id="location" name="location" class="form-control" value="{{ location }}" placeholder="e.g. Pune">
+
+          <label for="skill">Skill</label>
+          <select id="skill" name="skill" class="form-select">
+            <option value="">Any skill</option>
+            {% for s in all_skills %}
+            <option value="{{ s }}" {{ 'selected' if s == skill }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+
+          <label for="sort">Sort by</label>
+          <select id="sort" name="sort" class="form-select">
+            <option value="latest" {{ 'selected' if sort == 'latest' }}>Newest first</option>
+            <option value="title" {{ 'selected' if sort == 'title' }}>Title A to Z</option>
+          </select>
+
+          <button class="btn btn-saffron w-100 mt-3">Apply filters</button>
+          <a class="btn btn-link w-100" href="/internships">Clear all</a>
+        </form>
+      </aside>
+
+      <div class="col-lg-9">
+
+        {% if not has_skills %}
+        <div class="applied-note" style="background:#fff3df;color:#9A4A00;">
+          <i class="bi bi-lightbulb"></i> Add your skills to see a match score on every internship.
+          <a href="{{ '/profile' if current_user else '/my-skills' }}">Add my skills</a>
+        </div>
+        {% endif %}
+
+        {% if relaxed_from %}
+        <div class="applied-note" style="background:#fff3df;color:#9A4A00;">
+          <i class="bi bi-info-circle"></i> No exact matches for the location "{{ relaxed_from }}". Showing results from all locations instead.
+        </div>
+        {% endif %}
+
+        {% if jobs %}
+          {% for job in jobs %}
+          <article class="result-card">
+            <div class="result-main">
+              <h3>{{ job.title }}</h3>
+              <div class="company">{{ job.company }}</div>
+              <div class="meta">
+                <i class="bi bi-geo-alt"></i> {{ job.location }}
+                {% if job.posted_at %}
+                &nbsp; <i class="bi bi-calendar3"></i> Posted {{ job.posted_at.strftime('%d %b %Y') }}
+                {% endif %}
+              </div>
+              <div class="skill-tags">
+                {% for s in job.skill_list %}<span>{{ s }}</span>{% endfor %}
+              </div>
+            </div>
+            <div class="result-actions">
+              {% if job.match is not none %}
+              <div class="match-badge {{ 'high' if job.match >= 60 else 'mid' if job.match >= 30 else 'low' }}">{{ job.match }}% match</div>
+              {% endif %}
+              <a class="btn btn-outline-primary" href="/internship/{{ job.id }}">View details</a>
+            </div>
+          </article>
+          {% endfor %}
+
+          {% if total_pages > 1 %}
+          <nav aria-label="Pages">
+            <ul class="pagination justify-content-center mt-4">
+              <li class="page-item {{ 'disabled' if page == 1 }}">
+                <a class="page-link" href="/internships?{{ qs }}&page={{ page - 1 }}">Previous</a>
+              </li>
+              {% for p in pages %}
+              <li class="page-item {{ 'active' if p == page }}">
+                <a class="page-link" href="/internships?{{ qs }}&page={{ p }}">{{ p }}</a>
+              </li>
+              {% endfor %}
+              <li class="page-item {{ 'disabled' if page == total_pages }}">
+                <a class="page-link" href="/internships?{{ qs }}&page={{ page + 1 }}">Next</a>
+              </li>
+            </ul>
+          </nav>
+          {% endif %}
+        {% else %}
+          <div class="empty">
+            <p>No internships match these filters.</p>
+            {% if location %}
+            <a class="btn btn-outline-primary btn-sm" href="/internships?q={{ q|urlencode }}&skill={{ skill|urlencode }}">Remove location "{{ location }}"</a>
+            {% endif %}
+            {% if q %}
+            <a class="btn btn-outline-primary btn-sm" href="/internships?location={{ location|urlencode }}&skill={{ skill|urlencode }}">Remove keyword "{{ q }}"</a>
+            {% endif %}
+            {% if skill %}
+            <a class="btn btn-outline-primary btn-sm" href="/internships?q={{ q|urlencode }}&location={{ location|urlencode }}">Remove skill "{{ skill }}"</a>
+            {% endif %}
+            <a class="btn btn-link btn-sm" href="/internships">Clear all</a>
+          </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}

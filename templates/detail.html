@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% block title %}{{ job.title }} at {{ job.company }} | SkillBridge{% endblock %}
+{% block content %}
+
+<section class="page-banner">
+  <div class="container">
+    <a class="back-link" href="/internships"><i class="bi bi-arrow-left"></i> Back to internships</a>
+    <h1>{{ job.title }}</h1>
+    <p>
+      {{ job.company }} &middot; <i class="bi bi-geo-alt"></i> {{ job.location }}
+      {% if job.posted_at %} &middot; Posted {{ job.posted_at.strftime('%d %b %Y') }}{% endif %}
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-4">
+
+      <div class="col-lg-8">
+        <div class="panel">
+          <h2>About this internship</h2>
+          <p>{{ job.description or 'No description available.' }}</p>
+          <p class="note">This is a short excerpt. The full listing is on the company's page.</p>
+        </div>
+
+        <div class="panel">
+          <h2>Skills mentioned</h2>
+          <p class="note">Skills come from the listing text. For short listings, some are suggested by AI and may not be exact.</p>
+          {% if skill_names %}
+          <div class="skill-tags">
+            {% for s in skill_names %}<span>{{ s }}</span>{% endfor %}
+          </div>
+          {% else %}
+          <p class="note">No specific skills were detected in this listing.</p>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="col-lg-4">
+        <div class="panel match-panel">
+          <h2>Your match</h2>
+
+          {% if match and match.has_skills %}
+            <div class="score-ring" style="--pct: {{ match.score }}"><span>{{ match.score }}%</span></div>
+
+            <h3 class="mini-title">Skills you have</h3>
+            <div class="skill-tags">
+              {% for s in match.matched %}<span>{{ s }}</span>{% else %}<span class="none">None yet</span>{% endfor %}
+            </div>
+
+            <h3 class="mini-title">Skills to learn</h3>
+            {% for m in match.missing %}
+            <div class="gap-item">
+              <span class="tag-missing">{{ m }}</span>
+
+              {% if match.partial.get(m) %}<span class="note">close to your {{ match.partial[m].have }}</span>{% endif %}
+
+
+              {% for r in resources.get(m, []) %}
+              <a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a>
+              {% else %}
+              <span class="note">No learning link yet</span>
+              {% endfor %}
+            </div>
+            {% else %}
+            <p class="note">You have every skill we detected. Nice work.</p>
+            {% endfor %}
+
+            <a class="btn btn-outline-secondary w-100 mt-3" href="{{ '/profile' if current_user else '/my-skills?next=/internship/' ~ job.id }}">Edit my skills</a>
+
+          {% elif match %}
+            <p class="note">This listing has too little skill information to calculate a score.</p>
+            <a class="btn btn-outline-secondary w-100" href="{{ '/profile' if current_user else '/my-skills?next=/internship/' ~ job.id }}">Edit my skills</a>
+
+          {% else %}
+            <p>Tell us which skills you have to see how well you match this internship.</p>
+            <a class="btn btn-saffron w-100" href="{{ '/register' if not current_user else '/profile' }}">{{ 'Create account and add skills' if not current_user else 'Add my skills' }}</a>
+            {% if not current_user %}
+            <a class="btn btn-link w-100" href="/my-skills?next=/internship/{{ job.id }}">Or pick skills without an account</a>
+            {% endif %}
+          {% endif %}
+        </div>
+
+        {% if applied_status %}
+        <div class="applied-note">
+          <i class="bi bi-check-circle-fill"></i> You applied. Status: <strong>{{ applied_status }}</strong>
+          <a href="/dashboard#applications">Track it</a>
+        </div>
+        {% endif %}
+
+        <form method="post" action="/apply/{{ job.id }}" target="_blank">
+          <button class="btn btn-saffron btn-lg w-100">Apply on company site</button>
+        </form>
+
+        <form method="post" action="/save/{{ job.id }}" class="mt-2">
+          <input type="hidden" name="next" value="/internship/{{ job.id }}">
+          <button class="btn btn-outline-primary w-100">
+            <i class="bi {{ 'bi-bookmark-fill' if is_saved else 'bi-bookmark' }}"></i>
+            {{ 'Saved (click to remove)' if is_saved else 'Save for later' }}
+          </button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}

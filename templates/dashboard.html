@@ -1,0 +1,143 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | SkillBridge{% endblock %}
+{% block content %}
+
+<section class="page-banner">
+  <div class="container">
+    <h1>Welcome, {{ user.name.split()[0] }}</h1>
+    <p>Your recommendations, saved internships and applications in one place.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-lightning-charge"></i><div class="num">{{ skills|length }}</div><div>Skills</div></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-bookmark"></i><div class="num">{{ saved|length }}</div><div>Saved</div></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-send"></i><div class="num">{{ applications|length }}</div><div>Applied</div></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-card"><i class="bi bi-person-check"></i><div class="num">{{ percent }}%</div><div>Profile complete</div></div></div>
+    </div>
+
+    <div class="row g-4">
+
+      <div class="col-lg-7">
+
+        <div class="panel">
+          <h2>Recommended for you</h2>
+          {% if not skills %}
+            <p class="note">Add your skills to get recommendations.</p>
+            <a class="btn btn-saffron" href="/profile">Add skills</a>
+          {% elif recommended %}
+            {% for r in recommended %}
+            <div class="row-item">
+              <div>
+                <a class="row-title" href="/internship/{{ r.id }}">{{ r.title }}</a>
+                <div class="note">{{ r.company }} &middot; {{ r.location }}</div>
+                <div class="note">You have: {{ r.matched|join(', ') }}</div>
+              </div>
+              <div class="match-badge {{ 'high' if r.score >= 60 else 'mid' if r.score >= 30 else 'low' }}">{{ r.score }}%</div>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p class="note">No matching internships yet. Add more skills to your profile.</p>
+          {% endif %}
+        </div>
+
+        <div class="panel" id="applications">
+          <h2>My applications</h2>
+          {% if applications %}
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead><tr><th>Internship</th><th>Applied on</th><th>Status</th></tr></thead>
+              <tbody>
+                {% for a in applications %}
+                <tr>
+                  <td>
+                    <a href="/internship/{{ a.internship_id }}">{{ a.title }}</a>
+                    <div class="note">{{ a.company }}</div>
+                  </td>
+                  <td>{{ a.applied_at.strftime('%d %b %Y') }}</td>
+                  <td>
+                    <form method="post" action="/application/{{ a.id }}/status">
+                      <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+                        {% for st in statuses %}
+                        <option {{ 'selected' if a.status == st }}>{{ st }}</option>
+                        {% endfor %}
+                      </select>
+                    </form>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p class="note">No applications yet. When you click Apply on an internship, it appears here.</p>
+          {% endif %}
+        </div>
+
+        <div class="panel">
+          <h2>Saved internships</h2>
+          {% if saved %}
+            {% for s in saved %}
+            <div class="row-item">
+              <div>
+                <a class="row-title" href="/internship/{{ s.id }}">{{ s.title }}</a>
+                <div class="note">{{ s.company }} &middot; {{ s.location }}</div>
+              </div>
+              <form method="post" action="/save/{{ s.id }}">
+                <input type="hidden" name="next" value="/dashboard">
+                <button class="btn btn-sm btn-outline-secondary">Remove</button>
+              </form>
+            </div>
+            {% endfor %}
+          {% else %}
+            <p class="note">Nothing saved yet. Use "Save for later" on an internship page.</p>
+          {% endif %}
+        </div>
+
+      </div>
+
+      <div class="col-lg-5">
+        <div class="panel">
+          <h2>Your skill gap</h2>
+          {% if gap_names %}
+          <p class="note">Skills most often requested in current internships that are not on your profile.</p>
+          <canvas id="gapChart" height="260"></canvas>
+          <a class="btn btn-outline-secondary w-100 mt-3" href="/profile">Update my skills</a>
+          {% else %}
+          <p class="note">No gaps to show yet. Add skills to your profile, or load more internships.</p>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}
+
+{% block scripts %}
+{% if gap_names %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('gapChart'), {
+  type: 'bar',
+  data: {
+    labels: {{ gap_names|tojson }},
+    datasets: [{
+      label: 'Internships requesting this skill',
+      data: {{ gap_counts|tojson }},
+      backgroundColor: '#F57C00'
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    plugins: { legend: { display: false } },
+    scales: { x: { beginAtZero: true, ticks: { precision: 0 } } }
+  }
+});
+</script>
+{% endif %}
+{% endblock %}

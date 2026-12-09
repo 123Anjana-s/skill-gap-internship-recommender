@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}My profile | SkillBridge{% endblock %}
+{% block content %}
+
+<section class="page-banner">
+  <div class="container">
+    <h1>My profile</h1>
+    <p>The more complete your profile, the better your internship matches.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-4">
+
+      <div class="col-lg-4">
+        <div class="panel text-center">
+          <div class="avatar">{{ user.name[0]|upper }}</div>
+          <h2 class="mb-0">{{ user.name }}</h2>
+          <div class="note">{{ user.email }}</div>
+        </div>
+
+        <div class="panel">
+          <h2>Profile completion</h2>
+          <div class="progress" role="progressbar" aria-label="Profile completion"
+               aria-valuenow="{{ percent }}" aria-valuemin="0" aria-valuemax="100">
+            <div class="progress-bar progress-saffron" style="width: {{ percent }}%">{{ percent }}%</div>
+          </div>
+          <ul class="checklist">
+            {% for label, ok in checks %}
+            <li class="{{ 'done' if ok }}">
+              <i class="bi {{ 'bi-check-circle-fill' if ok else 'bi-circle' }}"></i> {{ label }}
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+
+      <div class="col-lg-8">
+        <form method="post" class="panel">
+          <h2>Your details</h2>
+          <div class="row g-3">
+            <div class="col-md-6">
+              <label for="name">Full name</label>
+              <input id="name" name="name" class="form-control" value="{{ user.name }}" required>
+            </div>
+            <div class="col-md-6">
+              <label for="preferred_location">Preferred location</label>
+              <input id="preferred_location" name="preferred_location" class="form-control"
+                     value="{{ user.preferred_location or '' }}" placeholder="e.g. Pune">
+            </div>
+            <div class="col-12">
+              <label for="college">College</label>
+              <input id="college" name="college" class="form-control" value="{{ user.college or '' }}">
+            </div>
+            <div class="col-md-7">
+              <label for="branch">Branch / course</label>
+              <input id="branch" name="branch" class="form-control" value="{{ user.branch or '' }}">
+            </div>
+            <div class="col-md-5">
+              <label for="year">Year of study</label>
+              <select id="year" name="year" class="form-select">
+                <option value="">Select</option>
+                {% for y, label in [(1,'1st year'),(2,'2nd year'),(3,'3rd year'),(4,'4th year'),(5,'5th year or above')] %}
+                <option value="{{ y }}" {{ 'selected' if user.year == y }}>{{ label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+          </div>
+
+          <h2 class="mt-4">My skills</h2>
+          <p class="note">Tick every skill you already have.</p>
+          <a class="btn btn-outline-primary btn-sm mb-3" href="/resume"><i class="bi bi-file-earmark-arrow-up"></i> Fill skills from my resume</a>
+          <div class="pill-grid">
+            {% for s in all_skills %}
+            <input type="checkbox" class="btn-check" id="sk{{ loop.index }}" name="skills" value="{{ s }}" {{ 'checked' if s in selected }}>
+            <label class="skill-pill" for="sk{{ loop.index }}">{{ s }}</label>
+            {% endfor %}
+          </div>
+
+          <button class="btn btn-saffron mt-3">Save profile</button>
+        </form>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}

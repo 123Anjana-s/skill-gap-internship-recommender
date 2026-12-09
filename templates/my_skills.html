@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block title %}My skills | SkillBridge{% endblock %}
+{% block content %}
+
+<section class="page-banner">
+  <div class="container">
+    <h1>My skills</h1>
+    <p>Select the skills you already have. We use them to score every internship.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <form method="post" class="panel">
+      <input type="hidden" name="next" value="{{ next_url }}">
+      <div class="pill-grid">
+        {% for s in all_skills %}
+        <input type="checkbox" class="btn-check" id="sk{{ loop.index }}" name="skills" value="{{ s }}" {{ 'checked' if s in selected }}>
+        <label class="skill-pill" for="sk{{ loop.index }}">{{ s }}</label>
+        {% endfor %}
+      </div>
+      <button class="btn btn-saffron mt-3">Save my skills</button>
+    </form>
+  </div>
+</section>
+
+{% endblock %}

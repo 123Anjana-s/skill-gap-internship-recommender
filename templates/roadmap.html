@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Career roadmap | SkillBridge{% endblock %}
+{% block content %}
+
+<section class="page-banner">
+  <div class="container">
+    <h1>Career roadmap</h1>
+    <p>Pick a target role and get a personalised 4-week learning plan.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="row g-4">
+
+      <aside class="col-lg-4 no-print">
+        <form method="post" action="/roadmap/generate" class="panel"
+              onsubmit="var b=this.querySelector('button'); b.disabled=true; b.textContent='Generating, please wait...';">
+          <h2>Plan my path</h2>
+
+          <label for="role">Target role</label>
+          <select id="role" name="role" class="form-select">
+            {% for r in roles %}<option value="{{ r }}">{{ r }}</option>{% endfor %}
+          </select>
+
+          <label for="custom_role">Or type your own role (optional)</label>
+          <input id="custom_role" name="custom_role" class="form-control" maxlength="60" placeholder="e.g. Game Developer">
+
+          <label for="hours">Hours you can study per week</label>
+          <select id="hours" name="hours" class="form-select">
+            {% for h in hours %}<option value="{{ h }}" {{ 'selected' if h == 10 }}>{{ h }} hours</option>{% endfor %}
+          </select>
+
+          <button class="btn btn-saffron w-100 mt-3">Generate my roadmap</button>
+          <p class="note mt-2 mb-0"><i class="bi bi-shield-lock"></i> AI-generated. Only your skills and the role are sent to the AI, never your name or email. It can take up to a minute.</p>
+        </form>
+
+        {% if not has_skills %}
+        <div class="applied-note" style="background:#fff3df;color:#9A4A00;">
+          You have no skills on your profile yet, so the plan will start from zero.
+          <a href="/resume">Upload resume</a> or <a href="/profile">add skills</a>.
+        </div>
+        {% endif %}
+
+        {% if history|length > 1 %}
+        <div class="panel">
+          <h2>Earlier roadmaps</h2>
+          {% for h in history %}
+          <div class="row-item">
+            <a class="row-title" href="/roadmap?id={{ h.id }}">{{ h.target_role }}</a>
+            <span class="note">{{ h.hours_per_week }} h/week</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </aside>
+
+      <div class="col-lg-8">
+        {% if plan %}
+
+        <div class="panel">
+          <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+            <h2 class="mb-0">{{ plan.role[:1]|upper ~ plan.role[1:]  }}: {{ plan.hours }} hours per week</h2>
+            <button class="btn btn-outline-primary btn-sm no-print" onclick="window.print()">
+              <i class="bi bi-printer"></i> Print or save as PDF
+            </button>
+          </div>
+          <p class="mt-3">{{ plan.summary }}</p>
+
+          <div class="row align-items-center g-3">
+            <div class="col-sm-4 text-center">
+              <div class="score-ring" style="--pct: {{ plan.percent }}"><span>{{ plan.percent }}%</span></div>
+              <div class="note mt-2">of core skills you have</div>
+            </div>
+            <div class="col-sm-8">
+              <h3 class="mini-title">Core skills you have</h3>
+              <div class="skill-tags">
+                {% for s in plan.have %}<span>{{ s }}</span>{% else %}<span class="none">None yet</span>{% endfor %}
+              </div>
+              <h3 class="mini-title">Core skills to learn</h3>
+              <div>
+                {% for s in plan.missing %}<span class="tag-missing">{{ s }}</span>{% else %}<span class="note">You have them all.</span>{% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="timeline">
+          {% for week in plan.weeks %}
+          <div class="week-card">
+            <div class="week-no">Week {{ week.week }}</div>
+            <div class="week-body">
+              <h3>{{ week.focus }}</h3>
+              {% if week.skills %}
+              <div class="skill-tags">{% for s in week.skills %}<span>{{ s }}</span>{% endfor %}</div>
+              {% endif %}
+              <ul>
+                {% for t in week.topics %}<li>{{ t }}</li>{% endfor %}
+              </ul>
+              {% if week.mini_project %}
+              <div class="mini-project"><i class="bi bi-hammer"></i> <strong>Mini project:</strong> {{ week.mini_project }}</div>
+              {% endif %}
+              {% for s in week.skills %}
+                {% for r in plan.resources.get(s, []) %}
+                <div class="note"><i class="bi bi-link-45deg"></i> {{ s }}: <a href="{{ r.url }}" target="_blank" rel="noopener">{{ r.title }}</a></div>
+                {% endfor %}
+              {% endfor %}
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        {% if plan.tips %}
+        <div class="panel">
+          <h2>Tips for getting an internship</h2>
+          <ul class="mb-0">
+            {% for t in plan.tips %}<li>{{ t }}</li>{% endfor %}
+          </ul>
+        </div>
+        {% endif %}
+
+        <p class="note">This roadmap was written by AI as a starting point. Check the topics against trusted courses and adjust it to your own pace.</p>
+
+        {% else %}
+        <div class="empty">
+          <i class="bi bi-signpost-split" style="font-size:2rem;color:var(--green);"></i>
+          <p class="mt-2 mb-0">No roadmap yet. Choose a target role and click <strong>Generate my roadmap</strong>.</p>
+        </div>
+        {% endif %}
+      </div>
+
+    </div>
+  </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Help and FAQ | SkillBridge{% endblock %}
+{% block content %}
+
+<section class="page-banner">
+  <div class="container">
+    <h1>Help and FAQ</h1>
+    <p>Everything you need to find internships that fit your skills.</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+
+    <h2 class="section-title">Quick guide</h2>
+    <div class="row g-3 mb-5">
+      <div class="col-md-3"><div class="step"><span class="step-no">1</span><h3>Register</h3><p>Create a free student account.</p></div></div>
+      <div class="col-md-3"><div class="step"><span class="step-no">2</span><h3>Add skills</h3><p>Complete your profile and tick your skills.</p></div></div>
+      <div class="col-md-3"><div class="step"><span class="step-no">3</span><h3>Explore</h3><p>Browse internships and check each match score.</p></div></div>
+      <div class="col-md-3"><div class="step"><span class="step-no">4</span><h3>Apply and track</h3><p>Apply, then track the status on your dashboard.</p></div></div>
+    </div>
+
+    <h2 class="section-title">Frequently asked questions</h2>
+    <div class="accordion" id="faq">
+      {% for question, answer in faqs %}
+      <div class="accordion-item">
+        <h3 class="accordion-header">
+          <button class="accordion-button {{ '' if loop.first else 'collapsed' }}" type="button"
+                  data-bs-toggle="collapse" data-bs-target="#faq{{ loop.index }}">
+            {{ question }}
+          </button>
+        </h3>
+        <div id="faq{{ loop.index }}" class="accordion-collapse collapse {{ 'show' if loop.first }}" data-bs-parent="#faq">
+          <div class="accordion-body">{{ answer }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+  </div>
+</section>
+
+{% endblock %}
